@@ -132,17 +132,22 @@ export const newsContent = [
 ];
 
 // Titles of edited volumes / monographs on the Scholar profile.
-export const BOOK_TITLES = [
-  "trends and contemporary technologies for photocatalytic degradation of dyes",
-  "advanced nanomaterials for point-of-care diagnosis and therapy",
-  "biosensors for emerging and re-emerging infectious diseases",
-  "point-of-care biosensors for infectious diseases",
-  "bio-waste-derived carbon materials and their applications, especially as sensors",
-  "nanomaterials and point of care technologies",
-  "reverse vaccinology: concept, methods and advancement",
-  "photocatalytic degradation of dyes: current trends and future perspectives",
-  "electrochemical applications of metal-organic frameworks",
-];
+// Book title → cover image from the Amazon.in listing.
+const amazonCover = (id: string) => `https://m.media-amazon.com/images/I/${id}._SY600_.jpg`;
+
+export const BOOK_COVERS: Record<string, string> = {
+  "trends and contemporary technologies for photocatalytic degradation of dyes": amazonCover("61wlsUEnjtL"),
+  "advanced nanomaterials for point-of-care diagnosis and therapy": amazonCover("61M1bYtMjZL"),
+  "biosensors for emerging and re-emerging infectious diseases": amazonCover("81-sCXQMKDL"),
+  "point-of-care biosensors for infectious diseases": amazonCover("61tnMcH-tJL"),
+  "bio-waste-derived carbon materials and their applications, especially as sensors": amazonCover("813BoECAioL"),
+  "nanomaterials and point of care technologies": amazonCover("71Dd9RpuoaL"),
+  "reverse vaccinology: concept, methods and advancement": amazonCover("71aQxTHTVNL"),
+  "photocatalytic degradation of dyes: current trends and future perspectives": amazonCover("81Ys2isDLuL"),
+  "electrochemical applications of metal-organic frameworks": amazonCover("71IS3nMInVL"),
+};
+
+export const BOOK_TITLES = Object.keys(BOOK_COVERS);
 
 // Garbled or partial records imported by Google Scholar. Kept, but hidden until reviewed.
 export const HIDDEN_TITLE_PATTERNS = [

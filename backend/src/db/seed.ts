@@ -6,6 +6,7 @@ import type { PgTable } from "drizzle-orm/pg-core";
 import { db, pool, schema } from "./index.js";
 import { slugify } from "../lib/slug.js";
 import {
+  BOOK_COVERS,
   BOOK_TITLES,
   HIDDEN_TITLE_PATTERNS,
   newsContent,
@@ -94,6 +95,7 @@ console.log("✓ profile");
 /* ── Publications ──────────────────────────────────────────────────────── */
 const norm = (t: string) => t.toLowerCase().replace(/[‐‑–—-]/g, " ").replace(/[^a-z0-9:, ]/g, "").replace(/\s+/g, " ").trim();
 const BOOKS = BOOK_TITLES.map(norm);
+const COVERS = new Map(Object.entries(BOOK_COVERS).map(([title, url]) => [norm(title), url]));
 // Venues that are edited volumes rather than journals.
 const isBookVenue = (venue: string) => {
   const v = norm(venue);
@@ -122,6 +124,7 @@ const rows = scholar.publications.map((p) => {
     ...p,
     slug,
     type: type as ScholarPublication["type"],
+    coverUrl: isBook ? (COVERS.get(key) ?? null) : null,
     published,
   };
 });
@@ -139,8 +142,11 @@ for (const row of rows) {
     .values(row)
     .onConflictDoUpdate({
       target: schema.publications.scholarId,
-      // Re-running the seed refreshes citation counts only; editorial fields stay as edited.
-      set: { citations: sql`excluded.citations` },
+      // Re-running the seed refreshes citation counts and fills missing covers; editorial fields stay as edited.
+      set: {
+        citations: sql`excluded.citations`,
+        coverUrl: sql`coalesce(${schema.publications.coverUrl}, excluded.cover_url)`,
+      },
     });
 }
 console.log(`✓ ${rows.length} publications (${hidden} hidden as duplicates or malformed records)`);
